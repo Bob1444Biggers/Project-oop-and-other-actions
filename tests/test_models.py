@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from src.models import Category, Product
+from src.models import Category, CategoryIterator, Product
 from src.utils import load_data_from_json
 
 
@@ -141,3 +141,34 @@ def test_category_add_product(sample_category: Category) -> None:
     sample_category.add_product(new_item)
     assert Category.product_count == 3
     assert "Xiaomi Redmi Note 11, 31000.0 руб. Остаток: 14 шт.\n" in sample_category.products
+
+
+def test_product_str() -> None:
+    """Проверка строкового представления объекта Product."""
+    product = Product("Тестовый продукт", "Описание", 1000.0, 2)
+    assert str(product) == "Тестовый продукт, 1000.0 руб. Остаток: 2 шт."
+
+
+def test_category_str(sample_category: Category, empty_category: Category) -> None:
+    """Проверка строкового представления объекта Category."""
+    assert str(sample_category) == "Смартфоны, количество продуктов: 13 шт."
+    assert str(empty_category) == "Пустая, количество продуктов: 0 шт."
+
+
+def test_product_add(sample_products: list[Product]) -> None:
+    """Проверка сложения двух объектов Product."""
+    product1, product2 = sample_products
+    assert product1 + product2 == 2580000.0
+
+
+def test_product_add_invalid_type(sample_product: Product) -> None:
+    """Проверка ошибки при сложении Product с объектом другого типа."""
+    with pytest.raises(TypeError):
+        _ = sample_product + 100
+
+
+def test_category_iterator(sample_category: Category, sample_products: list[Product]) -> None:
+    """Проверка итерации по товарам категории через CategoryIterator."""
+    iterator = CategoryIterator(sample_category)
+    assert list(iterator) == sample_products
+    assert list(iterator) == sample_products

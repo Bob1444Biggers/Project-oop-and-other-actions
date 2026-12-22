@@ -12,6 +12,16 @@ class Product:
         self.__price = price
         self.quantity = quantity
 
+    def __str__(self) -> str:
+        """Возвращает строковое представление товара."""
+        return f"{self.name}, {self.__price} руб. Остаток: {self.quantity} шт."
+
+    def __add__(self, other: "Product") -> float:
+        """Возвращает общую стоимость всех единиц двух товаров на складе."""
+        if isinstance(other, Product):
+            return (self.__price * self.quantity) + (other.__price * other.quantity)
+        raise TypeError("Складывать можно только объекты класса Product")
+
     @classmethod
     def new_product(cls, product_data: dict, products_list: list["Product"] | None = None) -> "Product":
         """Создает объект Product из словаря с проверкой дубликатов по имени."""
@@ -70,6 +80,11 @@ class Category:
         Category.category_count += 1
         Category.product_count += len(self.__products)
 
+    def __str__(self) -> str:
+        """Возвращает строковое представление категории с общим остатком товаров."""
+        total_quantity = sum(product.quantity for product in self.__products)
+        return f"{self.name}, количество продуктов: {total_quantity} шт."
+
     def add_product(self, product: Product) -> None:
         """Добавляет товар в приватный список категории и увеличивает счетчик."""
         self.__products.append(product)
@@ -78,9 +93,32 @@ class Category:
     @property
     def products(self) -> str:
         """Геттер для вывода списка товаров категории в заданном формате."""
-        product_strings = []
-        for product in self.__products:
-            product_strings.append(
-                f"{product.name}, {product.price} руб. Остаток: {product.quantity} шт.\n"
-            )
-        return "".join(product_strings)
+        return "".join(f"{str(product)}\n" for product in self.__products)
+
+    @property
+    def products_list(self) -> list[Product]:
+        """Геттер для получения списка объектов товаров (для итератора)."""
+        return self.__products
+
+
+class CategoryIterator:
+    """Вспомогательный класс для итерации по товарам категории."""
+
+    category: Category
+    index: int
+
+    def __init__(self, category: Category) -> None:
+        self.category = category
+        self.index = 0
+
+    def __iter__(self) -> "CategoryIterator":
+        self.index = 0
+        return self
+
+    def __next__(self) -> Product:
+        products = self.category.products_list
+        if self.index < len(products):
+            product = products[self.index]
+            self.index += 1
+            return product
+        raise StopIteration
